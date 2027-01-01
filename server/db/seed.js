@@ -13,6 +13,8 @@ const seedDays = (function seedDays() {
         { time: '14:50', type: 'flight', name: '인천공항 집결 · 진에어 수속', desc: '출발 2시간 30분 전 집결 권장.' },
         { time: '17:20', type: 'flight', name: '인천(ICN) → 수완나품(BKK) 출발', desc: '진에어 LJ001. 비행시간 약 6시간 15분.' },
         { time: '21:35', type: 'flight', name: '수완나품 공항 도착', desc: '진에어 LJ001, 예약번호 확정.', map_query: 'Suvarnabhumi Airport' },
+        { time: '21:40', type: 'activity', name: '공항 픽업 (클룩 사전예약)', desc: '제1터미널 입국장, Airport Information(AOT) 좌측에서 클룩·TTD Global 피켓 확인.',
+          memo: '예약번호: PMJ189130\n차량: 밴 9인승 (최대 탑승 8명 · 수하물 8개, 24인치 표준)\n항공편: LJ1\n무료 대기: 착륙 후 120분 (초과 시 시간당 ฿300)\n미팅 장소: 1터미널 입국장 2층, 4번 게이트 지나 직진 → Airport Information(AOT) 좌측 → 클룩+TTD Global 피켓\n도착지: 더 블레스 호텔 앤 레지던스\n운영업체: TTD Global / +66-2-114-8844 / booking.transport@ttdthailand.com\n취소: 픽업 24시간 전까지 무료' },
         { time: '22:30', type: 'activity', name: '호텔 체크인', desc: '공항에서 약 40~50분.' },
         { time: '23:00', type: 'meal', name: '숙소 인근 야식', desc: '수쿰빗 33 골목 로컬 식당/편의점.' },
       ],

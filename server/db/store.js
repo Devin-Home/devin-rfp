@@ -158,6 +158,26 @@ if (day9) {
 }
 if (day9Changed) persist();
 
+// Day 1 airport pickup, added from the family's Klook voucher (booking PMJ189130).
+// Adds the event only if it isn't already there by name, so this is safe to run on
+// every startup without creating duplicates.
+const DAY1_PICKUP_EVENT = {
+  time: '21:40',
+  type: 'activity',
+  name: '공항 픽업 (클룩 사전예약)',
+  desc: '제1터미널 입국장, Airport Information(AOT) 좌측에서 클룩·TTD Global 피켓 확인.',
+  map_query: null,
+  link_url: null,
+  link_label: null,
+  memo: '예약번호: PMJ189130\n차량: 밴 9인승 (최대 탑승 8명 · 수하물 8개, 24인치 표준)\n항공편: LJ1\n무료 대기: 착륙 후 120분 (초과 시 시간당 ฿300)\n미팅 장소: 1터미널 입국장 2층, 4번 게이트 지나 직진 → Airport Information(AOT) 좌측 → 클룩+TTD Global 피켓\n도착지: 더 블레스 호텔 앤 레지던스\n운영업체: TTD Global / +66-2-114-8844 / booking.transport@ttdthailand.com\n취소: 픽업 24시간 전까지 무료',
+};
+if (day1 && !day1.events.some((ev) => ev.name === DAY1_PICKUP_EVENT.name)) {
+  day1.events.push({ id: nextId('events'), sort_order: day1.events.length, ...DAY1_PICKUP_EVENT });
+  sortEvents(day1);
+  persist();
+}
+
+
 function nextId(kind) {
   const id = state.nextIds[kind];
   state.nextIds[kind] += 1;
