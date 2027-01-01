@@ -177,6 +177,28 @@ if (day1 && !day1.events.some((ev) => ev.name === DAY1_PICKUP_EVENT.name)) {
   persist();
 }
 
+// Day 9 airport send-off, from the family's Klook voucher (booking SMH648577): the
+// hotel pickup is booked for 18:00, right after a slightly-earlier checkout. Renames
+// the old generic "수완나품 공항 이동" placeholder into the booked transfer (matching
+// either name keeps this idempotent across repeated runs) and retimes checkout.
+let day9SendingChanged = false;
+if (day9) {
+  const checkout = day9.events.find((ev) => ev.name === '호텔 레이트 체크아웃');
+  if (checkout && checkout.time !== '17:45') { checkout.time = '17:45'; day9SendingChanged = true; }
+
+  const sending = day9.events.find((ev) => ev.name === '수완나품 공항 이동 (약 45~60분)' || ev.name === '공항 샌딩 (클룩 사전예약)');
+  if (sending) {
+    if (sending.name !== '공항 샌딩 (클룩 사전예약)') { sending.name = '공항 샌딩 (클룩 사전예약)'; day9SendingChanged = true; }
+    if (sending.time !== '18:00') { sending.time = '18:00'; day9SendingChanged = true; }
+    const desc = '호텔 앞에서 픽업, 수완나품 공항까지 약 45~60분.';
+    if (sending.desc !== desc) { sending.desc = desc; day9SendingChanged = true; }
+    const memo = '예약번호: SMH648577\n차량: 밴 9인승 (Toyota Commuter 8pax Van) · 탑승 8명\n출발지: 호텔 뤼 드 시암\n도착지: 수완나품 국제공항(BKK)\n픽업 시간: 2/3(수) 18:00 (현지시간)';
+    if (sending.memo !== memo) { sending.memo = memo; day9SendingChanged = true; }
+  }
+  if (day9SendingChanged) sortEvents(day9);
+}
+if (day9SendingChanged) persist();
+
 
 function nextId(kind) {
   const id = state.nextIds[kind];
