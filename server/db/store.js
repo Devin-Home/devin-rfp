@@ -109,6 +109,26 @@ if (day2) {
 }
 if (day2Changed) persist();
 
+// Day 1 flight time change (requested): departure moved 30 minutes earlier (17:50 →
+// 17:20), with the airport gathering time and estimated arrival time shifted by the
+// same 30 minutes so the day's own "2시간 30분 전" / "5시간 50분" notes in the
+// descriptions stay accurate. Same name-based, idempotent pattern as the fixes above.
+const DAY1_TIME_FIXES = {
+  '인천공항 집결 · 진에어 수속': '14:50',
+  '인천(ICN) → 수완나품(BKK) 출발': '17:20',
+  '수완나품 공항 도착 (현지시각 예상)': '21:10',
+};
+let day1Changed = false;
+const day1 = state.days.find((d) => d.day_number === 1);
+if (day1) {
+  day1.events.forEach((ev) => {
+    const t = DAY1_TIME_FIXES[ev.name];
+    if (t && ev.time !== t) { ev.time = t; day1Changed = true; }
+  });
+  if (day1Changed) sortEvents(day1);
+}
+if (day1Changed) persist();
+
 function nextId(kind) {
   const id = state.nextIds[kind];
   state.nextIds[kind] += 1;

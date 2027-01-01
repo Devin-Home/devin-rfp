@@ -10,9 +10,9 @@ const seedDays = (function seedDays() {
       hotel_note: '프롬퐁 BTS역 도보 5분, 엠포리엄 백화점 인근. 루프탑 수영장 보유. (1/26~1/28, 3박)',
       hotel_map_query: 'The Bless Hotel & Residence Bangkok', hotel_website: 'https://www.blessresidence.com/',
       events: [
-        { time: '15:20', type: 'flight', name: '인천공항 집결 · 진에어 수속', desc: '출발 2시간 30분 전 집결 권장.' },
-        { time: '17:50', type: 'flight', name: '인천(ICN) → 수완나품(BKK) 출발', desc: '진에어. 비행시간 약 5시간 50분.' },
-        { time: '21:40', type: 'flight', name: '수완나품 공항 도착 (현지시각 예상)', desc: '실제 도착시각은 항공권 기준으로 재확인.', map_query: 'Suvarnabhumi Airport' },
+        { time: '14:50', type: 'flight', name: '인천공항 집결 · 진에어 수속', desc: '출발 2시간 30분 전 집결 권장.' },
+        { time: '17:20', type: 'flight', name: '인천(ICN) → 수완나품(BKK) 출발', desc: '진에어. 비행시간 약 5시간 50분.' },
+        { time: '21:10', type: 'flight', name: '수완나품 공항 도착 (현지시각 예상)', desc: '실제 도착시각은 항공권 기준으로 재확인.', map_query: 'Suvarnabhumi Airport' },
         { time: '22:30', type: 'activity', name: '호텔 체크인', desc: '공항에서 약 40~50분.' },
         { time: '23:00', type: 'meal', name: '숙소 인근 야식', desc: '수쿰빗 33 골목 로컬 식당/편의점.' },
       ],
