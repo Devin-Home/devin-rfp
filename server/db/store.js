@@ -218,6 +218,66 @@ if (day9) {
 }
 if (day9SendingChanged) persist();
 
+// Shared helper for the inter-city transfer fixes below: finds an event by any of the
+// given previous-or-current names and applies the given field updates, only when
+// something actually differs (keeps each fix idempotent and cheap to re-run).
+function patchEventByNames(day, names, patch) {
+  if (!day) return false;
+  const ev = day.events.find((e) => names.includes(e.name));
+  if (!ev) return false;
+  let changed = false;
+  Object.keys(patch).forEach((k) => {
+    if (ev[k] !== patch[k]) { ev[k] = patch[k]; changed = true; }
+  });
+  return changed;
+}
+
+// Day 4 → Pattaya transfer, from the family's actual van booking (WME-956-0982):
+// meeting time is 10:00, not the previously-guessed 10:30.
+const day4 = state.days.find((d) => d.day_number === 4);
+let day4Changed = false;
+if (day4) {
+  if (patchEventByNames(day4, ['더 블레스 호텔 체크아웃'], { time: '09:45' })) day4Changed = true;
+  if (patchEventByNames(day4, ['방콕 → 파타야 이동 (밴 대절, 약 2시간)', '방콕 → 파타야 이동 (사전예약 밴)'], {
+    name: '방콕 → 파타야 이동 (사전예약 밴)',
+    time: '10:00',
+    desc: '신형밴 9인승, 약 2시간 소요.',
+    memo: '예약번호: WME-956-0982\n차량: 신형밴 (최대 9인승) · 편도이동\n출발: The Bless Hotel and Residence (방콕)\n도착: Hotel J Pattaya\n미팅일자: 2027-01-29 10:00\n탑승인원: 성인 8명\n요금: 98,544원 (결제완료)',
+  })) day4Changed = true;
+  if (day4Changed) sortEvents(day4);
+}
+if (day4Changed) persist();
+
+// Day 8 → Bangkok transfer, from the other half of the same booking (TEW-015-6413):
+// meeting time is 14:00, much later than the previously-guessed 10:30, which pushes
+// the rest of the day (hotel check-in, ICONSIAM, dinner) back too.
+const day8 = state.days.find((d) => d.day_number === 8);
+let day8Changed = false;
+if (day8) {
+  if (!day8.events.some((ev) => ev.name === '풀빌라 마지막 점심')) {
+    day8.events.push({
+      id: nextId('events'), time: '12:00', type: 'meal', name: '풀빌라 마지막 점심',
+      desc: '그랩 배달 또는 체크아웃 전 간단히.', map_query: null, link_url: null, link_label: null, memo: null,
+      sort_order: day8.events.length,
+    });
+    day8Changed = true;
+  }
+  if (patchEventByNames(day8, ['더 젬스 풀빌라 체크아웃'], { time: '13:45' })) day8Changed = true;
+  if (patchEventByNames(day8, ['파타야 → 방콕 이동 (밴 대절, 약 2시간)', '파타야 → 방콕 이동 (사전예약 밴)'], {
+    name: '파타야 → 방콕 이동 (사전예약 밴)',
+    time: '14:00',
+    desc: '신형밴 9인승, 약 2시간 소요.',
+    memo: '예약번호: TEW-015-6413\n차량: 신형밴 (최대 9인승) · 편도이동\n출발: The Gems Pool Villas Pattaya\n도착: Hotel Rue De Siam Bangkok\n미팅일자: 2027-02-02 14:00\n탑승인원: 성인 8명\n요금: 98,544원 (결제완료)',
+  })) day8Changed = true;
+  if (patchEventByNames(day8, ['호텔 체크인 & 점심', '호텔 체크인'], { name: '호텔 체크인', time: '16:00' })) day8Changed = true;
+  if (patchEventByNames(day8, ['아이콘시암 (ICONSIAM)'], { time: '17:00' })) day8Changed = true;
+  if (patchEventByNames(day8, ['차이나타운 인근 마사지'], { time: '19:00' })) day8Changed = true;
+  if (patchEventByNames(day8, ['야오와랏 차이나타운 야시장 저녁'], { time: '20:30' })) day8Changed = true;
+  if (day8Changed) sortEvents(day8);
+}
+if (day8Changed) persist();
+
+
 
 function nextId(kind) {
   const id = state.nextIds[kind];
