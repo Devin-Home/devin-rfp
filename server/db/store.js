@@ -162,7 +162,7 @@ if (day9Changed) persist();
 // Adds the event only if it isn't already there by name, so this is safe to run on
 // every startup without creating duplicates.
 const DAY1_PICKUP_EVENT = {
-  time: '21:40',
+  time: '22:10',
   type: 'activity',
   name: '공항 픽업 (클룩 사전예약)',
   desc: '제1터미널 입국장, Airport Information(AOT) 좌측에서 클룩·TTD Global 피켓 확인.',
@@ -171,10 +171,29 @@ const DAY1_PICKUP_EVENT = {
   link_label: null,
   memo: '예약번호: PMJ189130\n차량: 밴 9인승 (최대 탑승 8명 · 수하물 8개, 24인치 표준)\n항공편: LJ1\n무료 대기: 착륙 후 120분 (초과 시 시간당 ฿300)\n미팅 장소: 1터미널 입국장 2층, 4번 게이트 지나 직진 → Airport Information(AOT) 좌측 → 클룩+TTD Global 피켓\n도착지: 더 블레스 호텔 앤 레지던스\n운영업체: TTD Global / +66-2-114-8844 / booking.transport@ttdthailand.com\n취소: 픽업 24시간 전까지 무료',
 };
-if (day1 && !day1.events.some((ev) => ev.name === DAY1_PICKUP_EVENT.name)) {
-  day1.events.push({ id: nextId('events'), sort_order: day1.events.length, ...DAY1_PICKUP_EVENT });
-  sortEvents(day1);
-  persist();
+if (day1) {
+  const existingPickup = day1.events.find((ev) => ev.name === DAY1_PICKUP_EVENT.name);
+  if (!existingPickup) {
+    day1.events.push({ id: nextId('events'), sort_order: day1.events.length, ...DAY1_PICKUP_EVENT });
+    sortEvents(day1);
+    persist();
+  } else if (existingPickup.time !== DAY1_PICKUP_EVENT.time) {
+    // Pickup time moved later (21:40 → 22:10): 5 minutes after landing didn't leave
+    // room for immigration/baggage claim, per the family's feedback.
+    existingPickup.time = DAY1_PICKUP_EVENT.time;
+    sortEvents(day1);
+    persist();
+  }
+
+  // Shift the downstream hotel check-in / late-night-snack times to match — they're
+  // only touched if they still have their original seed name, so a family member's
+  // own edit/rename to either event (e.g. repurposing "호텔 체크인") is left alone.
+  let day1DownstreamChanged = false;
+  const checkin = day1.events.find((ev) => ev.name === '호텔 체크인');
+  if (checkin && checkin.time !== '22:55') { checkin.time = '22:55'; day1DownstreamChanged = true; }
+  const snack = day1.events.find((ev) => ev.name === '숙소 인근 야식');
+  if (snack && snack.time !== '23:20') { snack.time = '23:20'; day1DownstreamChanged = true; }
+  if (day1DownstreamChanged) { sortEvents(day1); persist(); }
 }
 
 // Day 9 airport send-off, from the family's Klook voucher (booking SMH648577): the
