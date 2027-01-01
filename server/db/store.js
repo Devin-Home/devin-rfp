@@ -109,25 +109,54 @@ if (day2) {
 }
 if (day2Changed) persist();
 
-// Day 1 flight time change (requested): departure moved 30 minutes earlier (17:50 →
-// 17:20), with the airport gathering time and estimated arrival time shifted by the
-// same 30 minutes so the day's own "2시간 30분 전" / "5시간 50분" notes in the
-// descriptions stay accurate. Same name-based, idempotent pattern as the fixes above.
-const DAY1_TIME_FIXES = {
-  '인천공항 집결 · 진에어 수속': '14:50',
-  '인천(ICN) → 수완나품(BKK) 출발': '17:20',
-  '수완나품 공항 도착 (현지시각 예상)': '21:10',
-};
+// Day 1 outbound flight, reconciled against the family's actual Jin Air ticket
+// (LJ001, ICN 17:20 → BKK 21:35). Gathering time stays 2.5h before departure.
+// Matches by the event's CURRENT name (including a name this same patch renamed on
+// an earlier pass), so it's idempotent and safe to re-run after a partial apply.
 let day1Changed = false;
 const day1 = state.days.find((d) => d.day_number === 1);
 if (day1) {
-  day1.events.forEach((ev) => {
-    const t = DAY1_TIME_FIXES[ev.name];
-    if (t && ev.time !== t) { ev.time = t; day1Changed = true; }
-  });
+  const gather = day1.events.find((ev) => ev.name === '인천공항 집결 · 진에어 수속');
+  if (gather && gather.time !== '14:50') { gather.time = '14:50'; day1Changed = true; }
+
+  const depart = day1.events.find((ev) => ev.name === '인천(ICN) → 수완나품(BKK) 출발');
+  if (depart) {
+    if (depart.time !== '17:20') { depart.time = '17:20'; day1Changed = true; }
+    const desc = '진에어 LJ001. 비행시간 약 6시간 15분.';
+    if (depart.desc !== desc) { depart.desc = desc; day1Changed = true; }
+  }
+
+  const arrive = day1.events.find((ev) => ev.name === '수완나품 공항 도착 (현지시각 예상)' || ev.name === '수완나품 공항 도착');
+  if (arrive) {
+    if (arrive.name !== '수완나품 공항 도착') { arrive.name = '수완나품 공항 도착'; day1Changed = true; }
+    if (arrive.time !== '21:35') { arrive.time = '21:35'; day1Changed = true; }
+    const desc = '진에어 LJ001, 예약번호 확정.';
+    if (arrive.desc !== desc) { arrive.desc = desc; day1Changed = true; }
+  }
+
   if (day1Changed) sortEvents(day1);
 }
 if (day1Changed) persist();
+
+// Day 9 return flight, reconciled against the same ticket (LJ002, BKK 22:50 → ICN
+// 06:05 the next morning). Same idempotent name-matched pattern as Day 1 above.
+let day9Changed = false;
+const day9 = state.days.find((d) => d.day_number === 9);
+if (day9) {
+  const boarding = day9.events.find((ev) => ev.name === '진에어 탑승 수속');
+  if (boarding) {
+    if (boarding.time !== '20:15') { boarding.time = '20:15'; day9Changed = true; }
+    if (boarding.desc !== '진에어 LJ002.') { boarding.desc = '진에어 LJ002.'; day9Changed = true; }
+  }
+  const depart9 = day9.events.find((ev) => ev.name === '수완나품(BKK) → 인천(ICN) 출발');
+  if (depart9) {
+    if (depart9.time !== '22:50') { depart9.time = '22:50'; day9Changed = true; }
+    const desc = '진에어 LJ002. 인천 도착 2/4(목) 06:05 예정.';
+    if (depart9.desc !== desc) { depart9.desc = desc; day9Changed = true; }
+  }
+  if (day9Changed) sortEvents(day9);
+}
+if (day9Changed) persist();
 
 function nextId(kind) {
   const id = state.nextIds[kind];

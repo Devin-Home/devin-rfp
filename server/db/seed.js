@@ -11,8 +11,8 @@ const seedDays = (function seedDays() {
       hotel_map_query: 'The Bless Hotel & Residence Bangkok', hotel_website: 'https://www.blessresidence.com/',
       events: [
         { time: '14:50', type: 'flight', name: '인천공항 집결 · 진에어 수속', desc: '출발 2시간 30분 전 집결 권장.' },
-        { time: '17:20', type: 'flight', name: '인천(ICN) → 수완나품(BKK) 출발', desc: '진에어. 비행시간 약 5시간 50분.' },
-        { time: '21:10', type: 'flight', name: '수완나품 공항 도착 (현지시각 예상)', desc: '실제 도착시각은 항공권 기준으로 재확인.', map_query: 'Suvarnabhumi Airport' },
+        { time: '17:20', type: 'flight', name: '인천(ICN) → 수완나품(BKK) 출발', desc: '진에어 LJ001. 비행시간 약 6시간 15분.' },
+        { time: '21:35', type: 'flight', name: '수완나품 공항 도착', desc: '진에어 LJ001, 예약번호 확정.', map_query: 'Suvarnabhumi Airport' },
         { time: '22:30', type: 'activity', name: '호텔 체크인', desc: '공항에서 약 40~50분.' },
         { time: '23:00', type: 'meal', name: '숙소 인근 야식', desc: '수쿰빗 33 골목 로컬 식당/편의점.' },
       ],
@@ -116,8 +116,8 @@ const seedDays = (function seedDays() {
         { time: '15:00', type: 'activity', name: '호텔 복귀 & 짐 정리' },
         { time: '18:00', type: 'activity', name: '호텔 레이트 체크아웃' },
         { time: '18:15', type: 'activity', name: '수완나품 공항 이동 (약 45~60분)' },
-        { time: '20:00', type: 'flight', name: '진에어 탑승 수속' },
-        { time: '22:35', type: 'flight', name: '수완나품(BKK) → 인천(ICN) 출발', desc: '한국 도착은 다음날(2/4) 새벽 예상.' },
+        { time: '20:15', type: 'flight', name: '진에어 탑승 수속', desc: '진에어 LJ002.' },
+        { time: '22:50', type: 'flight', name: '수완나품(BKK) → 인천(ICN) 출발', desc: '진에어 LJ002. 인천 도착 2/4(목) 06:05 예정.' },
       ],
     },
   ];
