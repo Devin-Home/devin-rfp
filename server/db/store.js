@@ -79,6 +79,36 @@ state.days.forEach((day) => {
 });
 if (hotelQueryChanged) persist();
 
+// Day 2 itinerary change (requested by the family): drop the Grand Palace stop and the
+// Khao San Road leg, keeping only Wat Pho + Wat Arun as the day's temple visits, with
+// the remaining stops shifted earlier to fill the lighter day. Name-based and
+// idempotent — a no-op once applied, and it leaves the day alone if these events have
+// since been edited or removed by hand (so it won't re-apply over a deliberate edit).
+const DAY2_REMOVE_EVENT_NAMES = ['왕궁 & 왓프라깨우', '보트로 프라아팃 선착장 이동', '카오산 로드 프리마켓'];
+const DAY2_TIME_FIXES = {
+  '왓포 (와불사원)': '09:30',
+  '왓포 전통 마사지': '10:15',
+  '타티엔 선착장 → 왓아룬': '11:30',
+  '쿤댕 꾸어이짭 유안 점심': '13:00',
+  '택시로 호텔 복귀 & 휴식': '15:00',
+};
+const DAY2_NEW_TITLE = '왓포 & 왓아룬 사원 탐방';
+const DAY2_OLD_TITLE = '올드타운 3사원 & 카오산 로드';
+let day2Changed = false;
+const day2 = state.days.find((d) => d.day_number === 2);
+if (day2) {
+  const beforeCount = day2.events.length;
+  day2.events = day2.events.filter((ev) => !DAY2_REMOVE_EVENT_NAMES.includes(ev.name));
+  if (day2.events.length !== beforeCount) day2Changed = true;
+  day2.events.forEach((ev) => {
+    const t = DAY2_TIME_FIXES[ev.name];
+    if (t && ev.time !== t) { ev.time = t; day2Changed = true; }
+  });
+  if (day2.title === DAY2_OLD_TITLE) { day2.title = DAY2_NEW_TITLE; day2Changed = true; }
+  if (day2Changed) sortEvents(day2);
+}
+if (day2Changed) persist();
+
 function nextId(kind) {
   const id = state.nextIds[kind];
   state.nextIds[kind] += 1;
